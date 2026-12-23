@@ -938,3 +938,29 @@ go build -o Releases/cfst_windows_386/cfst.exe -ldflags "-s -w -X main.version=$
 ## License
 
 The GPL-3.0 License.
+
+## Web 操作界面
+
+Web 服务的入口是 `./web`，由它启动独立的 `cfst` 测速程序。Web 页面和 Bootstrap 样式随 Web 程序打包。
+
+### 本地运行
+
+在包含 `ip.txt` 和 `ipv6.txt` 的项目目录运行。以下是 Windows PowerShell 命令：
+
+```powershell
+go build -o cfst.exe .
+go run ./web -speedtest ./cfst.exe -listen 127.0.0.1:49371
+```
+
+打开 [本地测速控制台](http://127.0.0.1:49371)。Linux 或 macOS 可将上述命令中的 `cfst.exe` 改为 `cfst`。如需单独编译 Web 程序，运行 `go build -o cfst-web.exe ./web`。
+
+在页面中选择 TCPing 或 HTTPing、设置 IP 来源和测速参数，然后开始测速。一次可以运行一个任务，运行中可停止。完成后，页面显示前 100 条结果，下载的 CSV 包含完整结果。
+
+### Docker 部署
+
+```sh
+docker build -t cfst-web .
+docker run --rm --name cfst-web -p 127.0.0.1:8080:8080 cfst-web
+```
+
+打开 [容器中的测速控制台](http://127.0.0.1:8080)。镜像包含 Web 服务、测速程序和两份默认 IP 列表。如果通过反向代理使用域名访问，保留浏览器的 `Host` 请求头，并在镜像名后追加 `-listen 0.0.0.0:8080 -host 你的域名`。如果浏览器地址含非默认端口，`-host` 的值也要包括端口。Web 控制台没有登录功能，请通过本机端口或带访问控制的反向代理使用。

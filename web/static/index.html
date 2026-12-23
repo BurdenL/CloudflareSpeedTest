@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudflareSpeedTest · 测速控制台</title>
+  <link rel="stylesheet" href="/bootstrap.min.css">
+  <style>
+    body { background: #f4f6fa; color: #17243a; }
+    header { background: #122039; color: white; }
+    .card { border-color: #dce3ed; border-radius: 1rem; }
+    .table th, .table td { white-space: nowrap; }
+    .form-label { font-size: .875rem; font-weight: 600; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header class="py-4">
+  <div class="container">
+    <div class="small text-white-50 mb-1">CloudflareSpeedTest</div>
+    <h1 class="h3 mb-0">测速控制台</h1>
+  </div>
+</header>
+<main class="container py-4">
+  <div class="row g-4">
+    <section class="col-lg-4">
+      <form id="test-form" class="card shadow-sm p-4">
+        <h2 class="h5 mb-3">测速配置</h2>
+        <fieldset id="config">
+          <div class="mb-3">
+            <label class="form-label" for="source">IP 来源</label>
+            <select class="form-select" id="source" name="source">
+              <option value="ipv4">Cloudflare IPv4</option>
+              <option value="ipv6">Cloudflare IPv6</option>
+              <option value="custom">自定义 IP 或网段</option>
+            </select>
+          </div>
+          <div id="custom" class="mb-3" hidden>
+            <label class="form-label" for="ip">IP 地址或 CIDR</label>
+            <textarea class="form-control" id="ip" name="ip" rows="3" placeholder="每行一项，或用逗号分隔"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="mode">延迟测速模式</label>
+            <select class="form-select" id="mode" name="mode"><option value="tcp">TCPing</option><option value="http">HTTPing</option></select>
+          </div>
+          <div id="http-options" class="row g-2 mb-3" hidden>
+            <label class="col-6"><span class="form-label">HTTP 状态码</span><input class="form-control" type="number" name="httping-code" min="100" max="599" placeholder="默认"></label>
+            <label class="col-6"><span class="form-label">地区码</span><input class="form-control" name="cfcolo" placeholder="HKG,NRT"></label>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="url">测速 URL</label>
+            <input class="form-control" id="url" name="url" type="url" placeholder="https://cf.xiu2.xyz/url">
+          </div>
+          <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="dd"> 仅测延迟</label>
+          <details class="mb-3">
+            <summary>高级配置</summary>
+            <div class="row g-2 mt-1">
+              <label class="col-6"><span class="form-label">并发数</span><input class="form-control" name="n" type="number" min="1" max="1000" value="200"></label>
+              <label class="col-6"><span class="form-label">延迟测试次数</span><input class="form-control" name="t" type="number" min="1" max="20" value="4"></label>
+              <label class="col-6"><span class="form-label">端口</span><input class="form-control" name="tp" type="number" min="1" max="65534" value="443"></label>
+              <label class="col-6"><span class="form-label">丢包率上限</span><input class="form-control" name="tlr" type="number" min="0" max="1" step="any" value="1"></label>
+              <label class="col-6"><span class="form-label">延迟下限 (ms)</span><input class="form-control" name="tll" type="number" min="0" max="9999" value="0"></label>
+              <label class="col-6"><span class="form-label">延迟上限 (ms)</span><input class="form-control" name="tl" type="number" min="0" max="9999" value="9999"></label>
+              <label class="col-6"><span class="form-label">下载测试数量</span><input class="form-control" name="dn" type="number" min="1" max="1000" value="10"></label>
+              <label class="col-6"><span class="form-label">下载时长 (秒)</span><input class="form-control" name="dt" type="number" min="1" max="120" value="10"></label>
+              <label class="col-12"><span class="form-label">下载速度下限 (MB/s)</span><input class="form-control" name="sl" type="number" min="0" max="100000" step="any" value="0"></label>
+            </div>
+          </details>
+        </fieldset>
+        <div class="d-flex gap-2">
+          <button id="start" class="btn btn-primary" disabled>开始测速</button>
+          <button id="stop" class="btn btn-outline-danger" type="button" hidden>停止</button>
+        </div>
+        <p class="text-danger small mb-0 mt-2" id="error" role="alert" hidden></p>
+      </form>
+    </section>
+    <section class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 p-4">
+          <div>
+            <h2 class="h5 mb-1">测速结果</h2>
+            <p id="status" class="text-body-secondary small mb-0" role="status">正在连接本地服务…</p>
+          </div>
+          <a id="download" class="btn btn-outline-primary btn-sm" href="/api/csv" hidden>下载 CSV</a>
+        </div>
+        <div id="results" class="table-responsive" hidden>
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>IP 地址</th><th>已发送</th><th>已接收</th><th>丢包率</th><th>平均延迟</th><th>下载速度</th><th>地区码</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
